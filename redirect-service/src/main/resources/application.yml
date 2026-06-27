@@ -1,0 +1,26 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: dashin-redirect
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dashin}
+    username: ${DB_USER:dashin}
+    password: ${DB_PASSWORD:dashin}
+    hikari:
+      # Read-only, cache-fronted, scaled wide as many small instances → keep each
+      # instance's pool small to bound total connections against Postgres.
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    # The API service owns schema migrations; this service only reads. Flyway's
+    # lock makes concurrent runs safe, but we disable here to keep one owner.
+    enabled: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}

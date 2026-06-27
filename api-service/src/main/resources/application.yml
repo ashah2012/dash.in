@@ -1,0 +1,29 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: dashin-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dashin}
+    username: ${DB_USER:dashin}
+    password: ${DB_PASSWORD:dashin}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:10}
+  jpa:
+    # Schema is owned by Flyway — Hibernate must never mutate it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    # The API service owns schema migrations.
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+app:
+  # Base URL used to build the short URL returned by POST /api/links.
+  # In production this is the redirect service's public host.
+  base-url: ${APP_BASE_URL:http://localhost:8081}

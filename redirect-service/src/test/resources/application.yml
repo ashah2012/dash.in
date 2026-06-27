@@ -1,0 +1,6 @@
+# In production the API service owns migrations, so the redirect service runs
+# with Flyway disabled. Tests boot it in isolation against a throwaway DB, so
+# enable Flyway here to create the schema.
+spring:
+  flyway:
+    enabled: true
