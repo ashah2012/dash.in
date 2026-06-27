@@ -1,5 +1,13 @@
-# Local Postgres for `./gradlew bootRun`.
-# Tests use their own throwaway Postgres via Testcontainers and do NOT need this.
+# Runs the full stack — Postgres, Redis, and both services — side by side.
+#
+# Build the service jars first, then bring the stack up:
+#   ./gradlew :api-service:bootJar :redirect-service:bootJar
+#   docker compose up --build
+#
+# API:      http://localhost:8080  (POST /api/links, PATCH/DELETE /api/links/{key})
+# Redirect: http://localhost:8081  (GET /{key})
+#
+# Tests use their own throwaway Postgres+Redis via Testcontainers and do NOT need this.
 services:
   postgres:
     image: postgres:16
@@ -17,6 +25,54 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  redis:
+    image: redis:7
+    container_name: dashin-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api-service:
+    build: ./api-service
+    container_name: dashin-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/dashin
+      DB_USER: dashin
+      DB_PASSWORD: dashin
+      REDIS_HOST: redis
+      # Short URLs handed back to clients point at the redirect service's public host.
+      APP_BASE_URL: http://localhost:8081
+    ports:
+      - "8080:8080"
+
+  redirect-service:
+    build: ./redirect-service
+    container_name: dashin-redirect
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # Wait for migrations (owned by the API service) before serving reads.
+      api-service:
+        condition: service_started
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/dashin
+      DB_USER: dashin
+      DB_PASSWORD: dashin
+      REDIS_HOST: redis
+    ports:
+      - "8081:8081"
 
 volumes:
   dashin_pgdata:
