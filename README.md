@@ -8,9 +8,20 @@ single-instance prototype to a multi-tenant SaaS.
 
 ## Status
 
-Pre-implementation. The schema, architecture, and phased build-out are fully
-scoped in the [issue tracker](../../issues); no application code has landed
-yet. See [Roadmap](#roadmap) below for what's in flight.
+Early build-out. **Phase 0** (Flyway schema + core shorten/redirect) and the
+**Phase 1** service split with Redis caching have landed. The codebase is a
+Gradle multi-module Kotlin/Spring Boot project:
+
+| Module | What it is |
+|---|---|
+| `common` | Shared JPA entity, repository, Redis `LinkCache`, config |
+| `redirect-service` | `GET /{key}` only — Redis read-through + negative cache |
+| `api-service` | Link CRUD (`/api/links`), owns Flyway migrations, evicts cache on mutations |
+
+Run the stack locally with `docker compose up --build` (after
+`./gradlew :api-service:bootJar :redirect-service:bootJar`); run the tests —
+which spin up Postgres + Redis via Testcontainers — with `./gradlew test`.
+See [Roadmap](#roadmap) for what's still in flight.
 
 ## Architecture
 
