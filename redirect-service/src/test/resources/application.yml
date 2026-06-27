@@ -4,3 +4,11 @@
 spring:
   flyway:
     enabled: true
+
+# Low limits so the rate-limit test trips 429 quickly. Other tests use distinct
+# client IPs (their own buckets), so they stay well under this.
+app:
+  rate-limit:
+    redirect-per-ip:
+      capacity: 20
+      period: 1m

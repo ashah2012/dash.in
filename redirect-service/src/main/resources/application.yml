@@ -24,3 +24,10 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+
+app:
+  # Per-IP token-bucket limit on the redirect hot path (capacity per period).
+  rate-limit:
+    redirect-per-ip:
+      capacity: ${RL_REDIRECT_IP_CAPACITY:600}
+      period: 1m
