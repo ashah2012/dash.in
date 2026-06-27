@@ -1,0 +1,22 @@
+# Local Postgres for `./gradlew bootRun`.
+# Tests use their own throwaway Postgres via Testcontainers and do NOT need this.
+services:
+  postgres:
+    image: postgres:16
+    container_name: dashin-postgres
+    environment:
+      POSTGRES_DB: dashin
+      POSTGRES_USER: dashin
+      POSTGRES_PASSWORD: dashin
+    ports:
+      - "5432:5432"
+    volumes:
+      - dashin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dashin -d dashin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  dashin_pgdata:

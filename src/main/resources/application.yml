@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: dashin
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/dashin}
+    username: ${DB_USER:dashin}
+    password: ${DB_PASSWORD:dashin}
+  jpa:
+    # Schema is owned by Flyway — Hibernate must never mutate it.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+
+app:
+  # Base URL used to build the short URL returned by POST /api/links.
+  base-url: ${APP_BASE_URL:http://localhost:8080}
