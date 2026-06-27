@@ -27,3 +27,12 @@ app:
   # Base URL used to build the short URL returned by POST /api/links.
   # In production this is the redirect service's public host.
   base-url: ${APP_BASE_URL:http://localhost:8081}
+  # Token-bucket limits on link creation (capacity per period). Tunable per
+  # environment; plan-tier gating will adjust these once API keys land (#11).
+  rate-limit:
+    create-per-ip:
+      capacity: ${RL_CREATE_IP_CAPACITY:20}
+      period: 1m
+    create-per-api-key:
+      capacity: ${RL_CREATE_KEY_CAPACITY:120}
+      period: 1m

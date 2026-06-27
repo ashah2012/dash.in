@@ -29,6 +29,13 @@ dependencies {
     api("com.fasterxml.jackson.module:jackson-module-kotlin")
     api("org.jetbrains.kotlin:kotlin-reflect")
     runtimeOnly("org.postgresql:postgresql")
+
+    // Distributed (Redis-backed) rate limiting, shared across instances.
+    api("com.bucket4j:bucket4j-core:8.10.1")
+    api("com.bucket4j:bucket4j-redis:8.10.1")
+
+    // Servlet API for the client-IP helper; provided at runtime by the web services.
+    compileOnly("jakarta.servlet:jakarta.servlet-api")
 }
 
 kotlin {

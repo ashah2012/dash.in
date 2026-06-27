@@ -8,15 +8,15 @@ single-instance prototype to a multi-tenant SaaS.
 
 ## Status
 
-Early build-out. **Phase 0** (Flyway schema + core shorten/redirect) and the
-**Phase 1** service split with Redis caching have landed. The codebase is a
-Gradle multi-module Kotlin/Spring Boot project:
+Early build-out. **Phase 0** (Flyway schema + core shorten/redirect), the
+**Phase 1** service split with Redis caching, and Redis-backed rate limiting
+have landed. The codebase is a Gradle multi-module Kotlin/Spring Boot project:
 
 | Module | What it is |
 |---|---|
-| `common` | Shared JPA entity, repository, Redis `LinkCache`, config |
-| `redirect-service` | `GET /{key}` only — Redis read-through + negative cache |
-| `api-service` | Link CRUD (`/api/links`), owns Flyway migrations, evicts cache on mutations |
+| `common` | Shared JPA entity, repository, Redis `LinkCache`, Bucket4j rate limiter, config |
+| `redirect-service` | `GET /{key}` only — Redis read-through + negative cache, per-IP rate limit |
+| `api-service` | Link CRUD (`/api/links`), owns Flyway migrations, evicts cache on mutations, rate-limits creation |
 
 Run the stack locally with `docker compose up --build` (after
 `./gradlew :api-service:bootJar :redirect-service:bootJar`); run the tests —

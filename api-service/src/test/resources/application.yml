@@ -1,0 +1,10 @@
+# Low limits so the rate-limit test trips 429 quickly. Each test uses a distinct
+# client IP / API key (its own bucket), so the suites don't interfere.
+app:
+  rate-limit:
+    create-per-ip:
+      capacity: 5
+      period: 1m
+    create-per-api-key:
+      capacity: 3
+      period: 1m
